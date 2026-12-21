@@ -107,3 +107,12 @@ contract SimpleStorage {
     // in a mapping, the default values for all the keys is zero. 
 
 }
+
+
+
+
+// NOTES
+// When this code is compiled, it is compiled into an EVM - Ethereum Virtual Machine. It is a standard for how to compile and 
+// deploy smart contracts to the blockchain. Any EVM compatible blockchain can have Solidity code deployed to it. 
+// Ethereum, Polygon, Arbitrum, Optimism, Zksync are all EVM compatible blockchains.
+// We can create our own type in Solidity via Structs. 
