@@ -27,13 +27,19 @@ contract FundMe  {
         // If you send a failed transaction, you will spend gas. if you get a revert, the remaining gas after the reverted section gets sent back. 
     }
 
-    function getPrice() public {
+    function getPrice() public view returns(uint256){
         // We need address and ABI to interact with a different contract. 
         // Address 0x694AA1769357215DE4FAC081bf1f309aDC325306 -- this was gotten from chain link price feed sepolia testnet
         // ABI -- this a list of functions that are callable on a contract. ABI itself does not need to include any of the logic. 
         // ABI. Most people get the ABI code and put the address wrapped inside the ABI function they create since the ABI already has existing functions. 
         //An interfact contract defines a set of functions that must be implemented by another contract. It serves as a way to interact with the contract
         // at the given address by providing common interface. 
+        AggregatorV3Interface priceFeed = AggregatorV3Interface(0x694AA1769357215DE4FAC081bf1f309aDC325306);
+        (,int256 price,,,) = priceFeed.latestRoundData();
+        // price here represents price of ETH in terms of USD
+        return uint256(price * 1e10); // i think we multiplied here by ten raised to the power of 10 because when we get the data in chainlink, it gives us in 8
+        // decimal places while Wei is techinically times ten raised to 18, so to match the decimal places, typecast the price to uint, while multiplying the
+        // price by 1e10 to ensure the price comes back in 8 decimal places, which matches what we get from ChainLink data feed. 
     }
 
     function getConversionRate() public {}
