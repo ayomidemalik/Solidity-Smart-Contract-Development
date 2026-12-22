@@ -6,6 +6,9 @@
 
 pragma solidity ^0.8.18;
 
+import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol"; //@chainlink/contract is an npm package and remix 
+// automatically knows that. 
+
 contract FundMe  {
 
     // uint256 public myValue = 1;
@@ -23,6 +26,17 @@ contract FundMe  {
         // Undo any actions that have been done, and send the remaining gas back.
         // If you send a failed transaction, you will spend gas. if you get a revert, the remaining gas after the reverted section gets sent back. 
     }
+
+    function getPrice() public {
+        // We need address and ABI to interact with a different contract. 
+        // Address 0x694AA1769357215DE4FAC081bf1f309aDC325306 -- this was gotten from chain link price feed sepolia testnet
+        // ABI -- this a list of functions that are callable on a contract. ABI itself does not need to include any of the logic. 
+        // ABI. Most people get the ABI code and put the address wrapped inside the ABI function they create since the ABI already has existing functions. 
+        //An interfact contract defines a set of functions that must be implemented by another contract. It serves as a way to interact with the contract
+        // at the given address by providing common interface. 
+    }
+
+    function getConversionRate() public {}
     
     //function withdraw() public {}
 }
@@ -44,3 +58,12 @@ contract FundMe  {
 
 // Oracle gas also exists. 
 // Reputation is very important as a ChainLink node operator. 
+// No network of ChainLink nodes watches the JavaScript VM so they chose to use Injected Web3
+
+// ChainLink VRF - ChainLink Verifiable Randomness Function - Provides Verifiable Randomness
+// ChainLink Keepers - Decentralized event driven execution. (Renamed to ChainLink Automation). On every block, the keepers check the registry
+// for eligible upkeeps. Eligible upkeeps emit a payload to pass into the perform transaction. The keeper submits a peform transaction with the data. 
+
+// In order for a function to receive native blockchain token, we need to mark that function as payable. If you want to force a transaction to do something
+// and you want it to fail if it wasn't done, we can use a require statement. 
+// To get the value sent with the transaction we use "msg.value;"
