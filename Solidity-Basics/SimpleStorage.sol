@@ -53,7 +53,7 @@ contract SimpleStorage {
 
     mapping(string => uint256) public nameToFavoriteNumber; // a dictionary where every name or string maps to a number
 
-    function store(uint256 _favoriteNumber) public {
+    function store(uint256 _favoriteNumber) public virtual {
         myFavoriteNumber = _favoriteNumber; // whenever we call the store function, we're going to store 
         // in our favorite variable, whatever we pass into the store function. Ensure the variable name 
         // passed into the function is not the same as the external variable name.
