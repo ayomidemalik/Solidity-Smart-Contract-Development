@@ -50,6 +50,30 @@ contract FundMe  {
         // To reset the array.
         funders = new address[](0);
         // Withdraw the funds.
+        // -- Three Methods --
+        // Transfer (max 2300 gas, throws error if fails)
+        // Send (max 2300 gas, returns bool if fails)
+        // Call (forward all gas or set gas -- no capped gas --, returns bool)
+
+        // Below is for Transfer
+        // msg.sender = address
+        // payable(msg.sender) = payable address
+        // payable(msg.sender).transfer(address(this).balance); // "this" keyword refers to the whole contract. this specific contract.
+        // in the above, we wrap the address that we want to send it in, in the payable keyword
+        // Transfer automatically reverts if the transfer fails. 
+
+        // Below is for send
+        // bool sendSuccess = payable(msg.sender).send(address(this).balance);
+        // require(sendSuccess, "Send Failed"); // Send will only revert the transaction is we add this require line here. 
+
+        // Below is for call -- this is a low level command. We can use it to call virtually any function in ethereum without necessarily needing the ABI. 
+        (bool callSuccess, /*bytes memory dataReturned*/) = payable(msg.sender).call{value: address(this).balance}(""); // call looks similar to send. The call parenthesis is where we put any function information...
+        // we want to call on another contact. This call function returns two variables - a bool and bytes. If the function returns some data or value, it is saved in dataReturned...
+        // else if function is successful or not, callSuccess is either true or false. NB: bytes functions are arrays so they have to have memory keyword in front of them. 
+        require(callSuccess, "Call failed");
+
+        // using call is recommeded. 
+
     }
 }
 
