@@ -6,43 +6,38 @@
 
 pragma solidity ^0.8.18;
 
-import {AggregatorV3Interface} from "@chainlink/contracts/src/v0.8/shared/interfaces/AggregatorV3Interface.sol"; //@chainlink/contract is an npm package and remix 
-// automatically knows that. 
+import {PriceConverter} from "./PriceConverter.sol";
 
 contract FundMe  {
+    // To attach functions from our price converter library to all uint256
+    using PriceConverter for uint256; // We attach the PriceConverter Library to all uint256, so all uint256 have access to the getConversionRate function. 
 
     // uint256 public myValue = 1;
-    uint256 public minimumUsd = 5; // how do we convert the value of USD to ETH - we use an oracle. e.g. ChainLink
+    uint256 public minimumUsd = 5e18; // how do we convert the value of USD to ETH - we use an oracle. e.g. ChainLink
+
+    address[] public funders;
+    mapping(address funder => uint256 amountFunded) public addressToAmountFunded; // mapping of addresses to the money they sent. We name our types in our mapping.
+    // This makes it easier to read what the mapping is. 
 
     function fund() public payable {
         // Allow users to send money
         // Have a minimum amount of money they are able to send
         // How do we send ETH to this contract? -- the payable keyword allows the contract act as a wallet address (verify)
         // -- test for reverts -- myValue = myValue + 2;
-        require(msg.value >= minimumUsd, "Didn't send enough ETH!"); //this allows us access the value amount of the transaction. this is the number of wei sent with the message. 
+        // msg.value.getConversionRate(); // msg.value gets passed into getConversionRate as the first variable, even though we didn't put anything in the parenthesis. 
+        require(msg.value.getConversionRate() >= minimumUsd, "Didn't send enough ETH!"); //-- the getConversionRate helps us ensure that the user sends a minimum
+        // of five dollars -- //
+        // this allows us access the value amount of the transaction. this is the number of wei sent with the message. 
         // The require section above ensures there's a minimum amount of money that can be sent during a transaction. 1e18 = 1 ETH
 
         // What is a revert?
         // Undo any actions that have been done, and send the remaining gas back.
         // If you send a failed transaction, you will spend gas. if you get a revert, the remaining gas after the reverted section gets sent back. 
-    }
 
-    function getPrice() public view returns(uint256){
-        // We need address and ABI to interact with a different contract. 
-        // Address 0x694AA1769357215DE4FAC081bf1f309aDC325306 -- this was gotten from chain link price feed sepolia testnet
-        // ABI -- this a list of functions that are callable on a contract. ABI itself does not need to include any of the logic. 
-        // ABI. Most people get the ABI code and put the address wrapped inside the ABI function they create since the ABI already has existing functions. 
-        //An interfact contract defines a set of functions that must be implemented by another contract. It serves as a way to interact with the contract
-        // at the given address by providing common interface. 
-        AggregatorV3Interface priceFeed = AggregatorV3Interface(0x694AA1769357215DE4FAC081bf1f309aDC325306);
-        (,int256 price,,,) = priceFeed.latestRoundData();
-        // price here represents price of ETH in terms of USD
-        return uint256(price * 1e10); // i think we multiplied here by ten raised to the power of 10 because when we get the data in chainlink, it gives us in 8
-        // decimal places while Wei is techinically times ten raised to 18, so to match the decimal places, typecast the price to uint, while multiplying the
-        // price by 1e10 to ensure the price comes back in 8 decimal places, which matches what we get from ChainLink data feed. 
+        // We want to keep track of the users that send us money in this contract. 
+        funders.push(msg.sender); // msg.sender is basically the account that sent the transaction. 
+        addressToAmountFunded[msg.sender] = addressToAmountFunded[msg.sender] + msg.value; // easy way to track what people send money and how much they sent. 
     }
-
-    function getConversionRate() public {}
     
     //function withdraw() public {}
 }
@@ -73,3 +68,9 @@ contract FundMe  {
 // In order for a function to receive native blockchain token, we need to mark that function as payable. If you want to force a transaction to do something
 // and you want it to fail if it wasn't done, we can use a require statement. 
 // To get the value sent with the transaction we use "msg.value;"
+
+// Globally Available Units in Solidity - msg.sender and msg.value
+// msg.sender -- this is the sender of the message
+// msg.value -- this is the number of wei sent with the message. 
+
+// Libraries are similar to contracts, but you can't declare any state variable and you can't send ether. 
