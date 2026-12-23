@@ -8,16 +8,35 @@ pragma solidity ^0.8.18;
 
 import {PriceConverter} from "./PriceConverter.sol";
 
-contract FundMe  {
+
+// creating this contract - 876,783 gas -- to bring this gas down, we can choose to use constant and immutable keywords. this makes sure that our... 
+// variables cannot be changed. 
+// When we use constant keyword, the variable no longer takes up storage spot. 
+// constant variables have a different naming convention -- minimumUsd == MINIMUM_USD
+
+error NotOwner();
+
+contract FundMe {
     // To attach functions from our price converter library to all uint256
     using PriceConverter for uint256; // We attach the PriceConverter Library to all uint256, so all uint256 have access to the getConversionRate function. 
 
+    // If we have variables that are only set one time in our codes, 
+
     // uint256 public myValue = 1;
-    uint256 public minimumUsd = 5e18; // how do we convert the value of USD to ETH - we use an oracle. e.g. ChainLink
+    uint256 public constant MINIMUM_USD = 5e18; // how do we convert the value of USD to ETH - we use an oracle. e.g. ChainLink
+    // 347 gas - constant variable 
+    // 2446 gas - not constant variable 
 
     address[] public funders;
     mapping(address funder => uint256 amountFunded) public addressToAmountFunded; // mapping of addresses to the money they sent. We name our types in our mapping.
     // This makes it easier to read what the mapping is. 
+
+    address public immutable i_owner; // we only set this one time. we declare it here but set it once in the constructor.
+
+    constructor(){
+        // We set up an address right away who is to be the owner of this contract. 
+        i_owner = msg.sender; // owner here is the deployer of the contract. We can't set this owner globally because theres no function out there. 
+    } // this is a function that is immediately called when our contract is deployed. 
 
     function fund() public payable {
         // Allow users to send money
@@ -25,7 +44,7 @@ contract FundMe  {
         // How do we send ETH to this contract? -- the payable keyword allows the contract act as a wallet address (verify)
         // -- test for reverts -- myValue = myValue + 2;
         // msg.value.getConversionRate(); // msg.value gets passed into getConversionRate as the first variable, even though we didn't put anything in the parenthesis. 
-        require(msg.value.getConversionRate() >= minimumUsd, "Didn't send enough ETH!"); //-- the getConversionRate helps us ensure that the user sends a minimum
+        require(msg.value.getConversionRate() >= MINIMUM_USD, "Didn't send enough ETH!"); //-- the getConversionRate helps us ensure that the user sends a minimum
         // of five dollars -- //
         // this allows us access the value amount of the transaction. this is the number of wei sent with the message. 
         // The require section above ensures there's a minimum amount of money that can be sent during a transaction. 1e18 = 1 ETH
@@ -39,7 +58,8 @@ contract FundMe  {
         addressToAmountFunded[msg.sender] = addressToAmountFunded[msg.sender] + msg.value; // easy way to track what people send money and how much they sent. 
     }
     
-    function withdraw() public {
+    function withdraw() public onlyOwner {
+        // require(msg.sender == owner, "Must be Owner!"); // this validates that who ever calls the withdraw function must be the owner. 
         // for loop
         // [1, 2, 3, 4] -- elements
         //  0, 1, 2, 3  -- indexes
@@ -75,6 +95,24 @@ contract FundMe  {
         // using call is recommeded. 
 
     }
+
+    modifier onlyOwner(){ // we stick the "onlyOwner" in the function declaration of the function that we want to have this constraint. 
+        //require(msg.sender == i_owner, "Sender is not owner!");
+        if(msg.sender != i_owner) {revert NotOwner();}
+        _; // this tells us that we can add whatever else we want in the function. the require is executed first because it's above. 
+    }
+
+    // receive() and fallback() special functions.
+    receive() external payable {  // if anybody transacts to this contract without going through the fund function in the code, it is redirected through the fund...
+    // function, i.e. if there's no data along with the transaction. 
+        fund();
+    }
+
+    fallback() external payable { // if anybody transactions to this contract without going through the fund function in the code, it is redirected through the fund...
+    // function whether or not data is attached to the transaction or not. 
+        fund();
+    }
+
 }
 
 
@@ -109,3 +147,10 @@ contract FundMe  {
 // msg.value -- this is the number of wei sent with the message. 
 
 // Libraries are similar to contracts, but you can't declare any state variable and you can't send ether. 
+
+// Modifier: This allows us to create a keyword that we can put directly in the function declaration, to add some functionality quickly and easily to a function. 
+// The reason why constant and immutable saves gas is because instead of storing those variables inside a storage slot, they are actually stored
+// directly into the bytecode of the contract. 
+
+// Gas Optimizations - Constant and Immutable keywords. We can also do this by updating our requires. 
+// It is possible to fund this contract without ever triggering the fund function by funding the contract externally through the contract address. 
