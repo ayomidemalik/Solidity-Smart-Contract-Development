@@ -39,7 +39,18 @@ contract FundMe  {
         addressToAmountFunded[msg.sender] = addressToAmountFunded[msg.sender] + msg.value; // easy way to track what people send money and how much they sent. 
     }
     
-    //function withdraw() public {}
+    function withdraw() public {
+        // for loop
+        // [1, 2, 3, 4] -- elements
+        //  0, 1, 2, 3  -- indexes
+        for(uint256 funderIndex = 0; funderIndex < funders.length; funderIndex++) {
+            address funder = funders[funderIndex];
+            addressToAmountFunded[funder] = 0;
+        }
+        // To reset the array.
+        funders = new address[](0);
+        // Withdraw the funds.
+    }
 }
 
 
