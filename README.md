@@ -15,3 +15,23 @@ Since we do not want to put our private keys in plain text, we can encrypt them 
 cast wallet import defaultKey --interactive
 
 forge script script/DeployFundMe.s.sol:DeployFundMe --rpc-url http://localhost:8545 --account defaultKey --sender 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 --broadcast -vvvv
+
+For Convention purposes, scripts have a ".s.sol" file convention. 
+
+forge-std is forge standard library
+
+Inside every deploy or script contract, we need our main function, called "run", which is the command that is called, when we deploy our contract.
+
+vm.startBroadcast(); -- vm is a special keyword in the forge standard library. vm cheatcodes only work in foundry. 
+what this vm.startBroadcast() function does is that it tells the code that everything after the line in which is called, should be sent to the RPC, and when we're done broadcasting, we can vm.stopBroadcast()
+
+Everything between startBroadcast and stopBroadcast is what we actually want to deploy. 
+new keyword creates a new contract in solidity. 
+
+In Foundry if you don't specify an RPC URL, it will just automatically deploy the contract or run the script on a temporary anvil chain. -- anvil not running when "forge script script/DeploySimpleStorage.s.sol". 
+It spun up a temporary anvil blockchain, deployed SimpleStorage and tore it back down at the end. 
+If we specify rpc url, it would look like -- forge script script/DeploySImpleStorage.s.sol --rpc-url http://127
+.0.0.1:8545
+If we actually want to deploy to the blockchain, we use the following command -- forge script script/DeploySImpleStorage.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --private-key xxxx 
+
+The above is how we deploy our contracts through the scripting commands. 
