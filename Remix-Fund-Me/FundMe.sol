@@ -96,6 +96,8 @@ contract FundMe {
 
     }
 
+    // In the getVersion() function, the price feed address is specific to the sepolia chain. 
+
     modifier onlyOwner(){ // we stick the "onlyOwner" in the function declaration of the function that we want to have this constraint. 
         //require(msg.sender == i_owner, "Sender is not owner!");
         if(msg.sender != i_owner) {revert NotOwner();}
@@ -154,3 +156,6 @@ contract FundMe {
 
 // Gas Optimizations - Constant and Immutable keywords. We can also do this by updating our requires. 
 // It is possible to fund this contract without ever triggering the fund function by funding the contract externally through the contract address. 
+
+// Things we haven't learnt yet
+// Enums, Events, Try-Catch, Function Selectors, abi.encode/decode, hashing, Yul/Assumbly
