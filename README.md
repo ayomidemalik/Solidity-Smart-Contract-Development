@@ -44,3 +44,13 @@ cast enables us to convert between hex and numbers easily e.g. cast --to-base 0x
 Whenever we send a transaction, there's a signature happening. We are signing a transaction and then we are sending it. Only the private key can sign the transaction. 
 
 nonce is counter for transaction. count transaction. nonce increments everytime we send a transaction. 
+
+We can interact with our contracts via scripts, but the other way is directly through our command line. 
+
+Following, we stored our private key and rpc url in a .env file and called it in the terminal via -- 
+forge script script/DeploySImpleStorage.s.sol --rpc-url $RPC_URL --broadcast --private-key $PRIVATE_KEY
+-- this helped a bit with security since we don't want to just have our private key written in the CLI in the open, but we stored the details in plaintext - .env
+
+We do not want to launch production with .env files even though we have .env in the .gitignore
+
+For the moment, a $PRIVATE_KEY in .env file is cool. So long as we don't expose the .env file. But for real money, we would not do that. We will use --interactive or a keystore file with a password (once foundry adds that; if they haven't yet).
