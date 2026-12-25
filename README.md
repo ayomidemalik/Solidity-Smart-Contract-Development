@@ -35,3 +35,12 @@ If we specify rpc url, it would look like -- forge script script/DeploySImpleSto
 If we actually want to deploy to the blockchain, we use the following command -- forge script script/DeploySImpleStorage.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --private-key xxxx 
 
 The above is how we deploy our contracts through the scripting commands. 
+
+What is a Transaction really? 
+dry-run is a folder we get whenever we don't have a blockchain running
+in dryrun:run-latest.json, we see details of the transaction. This is what is getting sent on the chain. That is what we send to the RPC URL. That is the data we actually send.
+cast enables us to convert between hex and numbers easily e.g. cast --to-base 0xb296a dec -- this converts the hex to a decimal number.
+
+Whenever we send a transaction, there's a signature happening. We are signing a transaction and then we are sending it. Only the private key can sign the transaction. 
+
+nonce is counter for transaction. count transaction. nonce increments everytime we send a transaction. 
