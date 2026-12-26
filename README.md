@@ -54,3 +54,21 @@ forge script script/DeploySImpleStorage.s.sol --rpc-url $RPC_URL --broadcast --p
 We do not want to launch production with .env files even though we have .env in the .gitignore
 
 For the moment, a $PRIVATE_KEY in .env file is cool. So long as we don't expose the .env file. But for real money, we would not do that. We will use --interactive or a keystore file with a password (once foundry adds that; if they haven't yet).
+
+cast commands -- send
+this is used to sign and publish a transaction. If we want to call store function from the command line, 
+-- cast send contractaddress "signature(which is the function and the input type it needs)" what_we're_passing_into_the_function rpc_url private_key
+
+example below 
+-- cast send 0x5FbDB2315678afecb367f032d93F642f64180aa3 "store(uint256)" 123 --rpc-url $RPC_URL --private-key $PRIVATE_KEY
+
+cast call is used to read off the blockchain. 
+
+send is yellow button in remix
+call is blue button in remix
+
+cast send - writes data - State-changing operations require a real transaction signed by an account that pays gas, so cast send requires a private key (or signer).
+cast call - reads data - Because reading data doesn't create a transaction or spend gas, no cryptographic signature or private key is needed.
+
+-- TestNet Demo --
+If we actually need to do for a testnet, we would get an RPC URL for an actual testnet. 
